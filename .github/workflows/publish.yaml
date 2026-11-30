@@ -9,25 +9,39 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
     timeout-minutes: 30
 
     steps:
     - name: Checkout
       uses: actions/checkout@v3
  
+    - name: Authenticate to Google Cloud (Workload Identity)
+      if: github.ref == 'refs/heads/develop'
+      uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+      with:
+        workload_identity_provider: projects/24016548546/locations/global/workloadIdentityPools/github-actions/providers/github
+        service_account: github-actions-gke@fetch-ai-sandbox.iam.gserviceaccount.com
     - name: Setup GCloud - sandbox
-      uses: google-github-actions/setup-gcloud@v0
+      uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
       if: github.ref == 'refs/heads/develop'
       with:
           project_id: ${{ secrets.GCLOUD_FETCH_AI_SANDBOX_PROJECT }}
-          service_account_key: ${{ secrets.GCLOUD_FETCH_AI_SANDBOX_KEY }}
 
+    - name: Authenticate to Google Cloud (Workload Identity)
+      if: github.ref == 'refs/heads/main'
+      uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+      with:
+        workload_identity_provider: projects/24016548546/locations/global/workloadIdentityPools/github-actions/providers/github
+        service_account: ghactions-push-image2@fetch-ai-images.iam.gserviceaccount.com
     - name: Setup GCloud - production
-      uses: google-github-actions/setup-gcloud@v0
+      uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
       if: github.ref == 'refs/heads/main'
       with:
           project_id: ${{ secrets.GCLOUD_FETCH_AI_PROD_PROJECT }}
-          service_account_key: ${{ secrets.GCLOUD_FETCH_AI_PROD_KEY }}
 
     - name: Configure Docker
       run: |
