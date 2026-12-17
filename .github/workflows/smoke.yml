@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [wif-probe, wif-probe-wf]
+    branches: [wif-probe, wif-probe-wf, main, develop]
 permissions:
   id-token: write
   contents: read
